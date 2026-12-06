@@ -14,7 +14,7 @@
   },
   "devDependencies": {
     "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.4",
+    "@commitlint/config-conventional": "21.3.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "commit-and-tag-version": "13.3.0",
     "cspell": "10.4.1",
