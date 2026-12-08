@@ -1,0 +1,85 @@
+name: Changes (homelab category)
+
+# Tells a category repo's stage files which charts, Terraform folders and playbooks a pull request touched,
+# so each is linted and tested on its own. A change to the workflows counts as touching everything.
+on:
+  workflow_call:
+    outputs:
+      charts:
+        description: JSON list of the chart folders touched, such as ["helm/app"].
+        value: ${{ jobs.detect.outputs.charts }}
+      terraform:
+        description: JSON list of the Terraform folders touched, such as ["terraform/unifi"].
+        value: ${{ jobs.detect.outputs.terraform }}
+      ansible:
+        description: "'true' when anything under ansible/ was touched."
+        value: ${{ jobs.detect.outputs.ansible }}
+      scenarios:
+        description: JSON list of the Molecule scenarios touched, one per playbook, such as ["shares"].
+        value: ${{ jobs.detect.outputs.scenarios }}
+
+permissions:
+  contents: read
+
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      charts: ${{ steps.diff.outputs.charts }}
+      terraform: ${{ steps.diff.outputs.terraform }}
+      ansible: ${{ steps.diff.outputs.ansible }}
+      scenarios: ${{ steps.diff.outputs.scenarios }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - id: diff
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          shopt -s nullglob
+          changed=$(git diff --name-only "$BASE...$HEAD")
+          matching() { grep -E "$1" <<<"$changed" || true; }
+
+          workflows_changed=false
+          [ -n "$(matching '^\.github/workflows/')" ] && workflows_changed=true
+
+          touched_folders() {
+            for folder in "$1"/*/; do
+              folder=${folder%/}
+              if [ "$workflows_changed" = true ] || [ -n "$(matching "^$folder/")" ]; then
+                echo "$folder"
+              fi
+            done
+          }
+
+          as_json() { jq -R . | jq -sc 'map(select(. != ""))'; }
+
+          echo "charts=$(touched_folders helm | as_json)" >> "$GITHUB_OUTPUT"
+          echo "terraform=$(touched_folders terraform | as_json)" >> "$GITHUB_OUTPUT"
+
+          ansible_changed=$(matching '^ansible/')
+          shared_ansible_changed=false
+          if [ -n "$(grep -vE '^ansible/(playbooks|molecule)/' <<<"$ansible_changed" | grep . || true)" ]; then
+            shared_ansible_changed=true
+          fi
+
+          ansible=false
+          if [ "$workflows_changed" = true ] || [ -n "$ansible_changed" ]; then
+            ansible=true
+          fi
+          echo "ansible=$ansible" >> "$GITHUB_OUTPUT"
+
+          touched_scenarios() {
+            for scenario in ansible/molecule/*/; do
+              name=$(basename "$scenario")
+              if [ "$workflows_changed" = true ] || [ "$shared_ansible_changed" = true ] \
+                || [ -n "$(matching "^ansible/(playbooks/$name\.yml|molecule/$name/)")" ]; then
+                echo "$name"
+              fi
+            done
+          }
+          echo "scenarios=$(touched_scenarios | as_json)" >> "$GITHUB_OUTPUT"

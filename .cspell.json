@@ -15,6 +15,7 @@
     "coreos",
     "CRDs",
     "datreeio",
+    "homelab",
     "kindest",
     "kubeconform",
     "kustomization",
@@ -22,9 +23,13 @@
     "nullglob",
     "servicemonitor",
     "servicemonitors",
+    "tfstate",
+    "tftest",
     "tonylea",
     "trixie",
+    "trivy",
     "unittest",
-    "versionrc"
+    "versionrc",
+    "yamllint"
   ]
 }

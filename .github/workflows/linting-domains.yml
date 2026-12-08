@@ -1,0 +1,48 @@
+name: Linting (domains)
+
+# Fails when a repo writes one of the given domains, in dotted or dashed form, anywhere it tracks.
+# The domains arrive as a secret so the check itself never holds them; matches are reported by file and line only.
+on:
+  workflow_call:
+    secrets:
+      domains:
+        description: The domains the repo must never contain, separated by spaces.
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: No domains written
+        shell: bash
+        env:
+          DOMAINS: ${{ secrets.domains }}
+        run: |
+          read -ra domains <<<"$DOMAINS"
+          if [ ${#domains[@]} -eq 0 ]; then
+            echo "::error::No domains were given, so nothing could be checked."
+            exit 1
+          fi
+
+          patterns=()
+          for domain in "${domains[@]}"; do
+            if ! [[ "$domain" =~ ^[A-Za-z0-9.-]+$ ]]; then
+              echo "::error::A given domain holds characters a domain can't."
+              exit 1
+            fi
+            patterns+=("${domain//./[.-]}")
+          done
+          pattern=$(IFS='|'; echo "${patterns[*]}")
+
+          matches=$(git grep --line-number --ignore-case -I -E "$pattern" | cut -d: -f1,2 || true)
+          if [ -n "$matches" ]; then
+            while IFS=: read -r file line; do
+              echo "::error file=$file,line=$line::A domain is written here."
+            done <<<"$matches"
+            exit 1
+          fi

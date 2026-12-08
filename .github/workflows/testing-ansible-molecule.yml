@@ -11,6 +11,10 @@ on:
         description: Runner to test on; ARM by default, matching the Raspberry Pis.
         type: string
         default: ubuntu-24.04-arm
+      scenario:
+        description: Molecule scenario to test.
+        type: string
+        default: default
 
 permissions:
   contents: read
@@ -41,4 +45,6 @@ jobs:
       - name: Turn the runner's swap off
         run: sudo swapoff --all
 
-      - run: molecule test
+      - run: molecule test --scenario-name "$SCENARIO"
+        env:
+          SCENARIO: ${{ inputs.scenario }}

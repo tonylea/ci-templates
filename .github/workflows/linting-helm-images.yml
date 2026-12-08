@@ -1,0 +1,62 @@
+name: Linting (Helm, images)
+
+# Trivy's scan of every image the chart renders, failing only on CRITICAL vulnerabilities that already have a fix,
+# so a failure always has something to do about it. Renders once per ci/*-values.yaml, or once with the defaults.
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Directory holding the chart.
+        type: string
+        default: "."
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Helm
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL -o "$RUNNER_TEMP/helm.tar.gz" https://get.helm.sh/helm-v4.3.1-linux-amd64.tar.gz
+          echo "0403a88ae20913d11b10a2467b50087721fea7581736da6b9d3992f5357fe54b  $RUNNER_TEMP/helm.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/helm.tar.gz" -C "$RUNNER_TEMP/bin" --strip-components=1 linux-amd64/helm
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Trivy
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/trivy.tar.gz" https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  $RUNNER_TEMP/trivy.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/trivy.tar.gz" -C "$RUNNER_TEMP/bin" trivy
+
+      - name: Scan the rendered images
+        run: |
+          shopt -s nullglob
+          values_files=(ci/*-values.yaml)
+          [ ${#values_files[@]} -gt 0 ] || values_files=("")
+          images=$(
+            for values in "${values_files[@]}"; do
+              args=()
+              [ -z "$values" ] || args=(--values "$values")
+              helm template . "${args[@]}"
+            done | sed -nE 's/^[[:space:]-]*image:[[:space:]]*"?([^"[:space:]]+)"?[[:space:]]*$/\1/p' | sort -u
+          )
+          if [ -z "$images" ]; then
+            echo "::error::The chart renders no images, so nothing could be scanned."
+            exit 1
+          fi
+          status=0
+          while read -r image; do
+            echo "::group::$image"
+            trivy image --severity CRITICAL --ignore-unfixed --exit-code 1 "$image" || status=1
+            echo "::endgroup::"
+          done <<<"$images"
+          exit "$status"

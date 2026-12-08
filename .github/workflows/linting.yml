@@ -17,9 +17,33 @@ jobs:
     with:
       working-directory: tests/helm-chart
 
+  helm-images:
+    uses: ./.github/workflows/linting-helm-images.yml
+    with:
+      working-directory: tests/helm-chart
+
+  terraform:
+    uses: ./.github/workflows/linting-terraform.yml
+    with:
+      working-directory: tests/terraform-module
+
+  yaml:
+    uses: ./.github/workflows/linting-yaml.yml
+    with:
+      working-directory: tests/yaml
+
+  # Built from parts so this file doesn't hold the domain it checks for.
+  domains:
+    uses: ./.github/workflows/linting-domains.yml
+    secrets:
+      domains: ${{ format('{0}.{1}', 'example', 'invalid') }}
+
+  homelab-category-changes:
+    uses: ./.github/workflows/changes-homelab-category.yml
+
   # The required check. Skipped jobs pass; failed or cancelled ones don't.
   linting:
-    needs: [common, ansible, helm]
+    needs: [common, ansible, helm, helm-images, terraform, yaml, domains, homelab-category-changes]
     if: always()
     runs-on: ubuntu-24.04
     steps:
