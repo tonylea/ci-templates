@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.4.0](https://github.com/tonylea/ci-templates/compare/v1.3.4...v1.4.0) (2026-12-08)
+
+### Features
+
+* add the checks homelab category repos need ([19b212d](https://github.com/tonylea/ci-templates/commit/19b212dfeb95d499190e7c3c1c782777e5a1cb36))
+* **testing-ansible-molecule:** test a chosen Molecule scenario ([994b5b1](https://github.com/tonylea/ci-templates/commit/994b5b1a0434a41430502b69a72d1f1e488f0a88))
+* **versioning-common:** let callers choose which commit types release ([d23bdbc](https://github.com/tonylea/ci-templates/commit/d23bdbc595b838601d7959dd05be2b5488dde5c2))
+
+### Bug Fixes
+
+* **linting-common:** leave commit messages to the commit-msg hook ([3b37ac3](https://github.com/tonylea/ci-templates/commit/3b37ac3fe465269bbefbff68841bb8185b0a2cf2))
+
 ## [1.3.4](https://github.com/tonylea/ci-templates/compare/v1.3.3...v1.3.4) (2026-11-21)
 
 ### Bug Fixes
