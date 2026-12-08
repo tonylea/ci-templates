@@ -1,7 +1,7 @@
 name: Linting (common)
 
-# Checks every repo gets whatever its stack: commit messages, workflows, Markdown, spelling and secrets.
-# Call it on pull requests only; it lints the commits between the pull request's base and head.
+# Checks every repo gets whatever its stack: workflows, Markdown, spelling and secrets.
+# Commit messages are checked by each repo's commit-msg hook, since a pushed message can't be fixed.
 on:
   workflow_call:
 
@@ -13,8 +13,6 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -22,9 +20,6 @@ jobs:
           cache: npm
 
       - run: npm ci
-
-      - name: Commit messages
-        run: npx commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}"
 
       - name: Workflows
         run: |
