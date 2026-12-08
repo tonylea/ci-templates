@@ -1,9 +1,14 @@
 name: Versioning (common)
 
-# Releases when feat, fix or breaking-change commits have landed since the last tag.
+# Releases when commits of a release type, or breaking changes, have landed since the last tag.
 # The caller must grant contents: write and call it on pushes to main only.
 on:
   workflow_call:
+    inputs:
+      release-types:
+        description: Commit types that cut a release, separated by |.
+        type: string
+        default: feat|fix
     secrets:
       release-deploy-key:
         description: The repo's release deploy key, the only key allowed to push past main's rules.
@@ -35,12 +40,14 @@ jobs:
 
       - name: Bump the version, update the changelog and tag
         id: release
+        env:
+          RELEASE_TYPES: ${{ inputs.release-types }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           if ! git describe --tags --abbrev=0 >/dev/null 2>&1; then
             npx commit-and-tag-version --first-release
-          elif git log "$(git describe --tags --abbrev=0)..HEAD" --format="%s%n%b" | grep -qE "^(feat|fix)(\(.+\))?!?:|BREAKING CHANGE"; then
+          elif git log "$(git describe --tags --abbrev=0)..HEAD" --format="%s%n%b" | grep -qE "^(${RELEASE_TYPES})(\(.+\))?!?:|BREAKING CHANGE"; then
             npx commit-and-tag-version
           else
             echo "Nothing to release."
