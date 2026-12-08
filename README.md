@@ -29,15 +29,21 @@ Stage files have no stack: `linting.yml`, `testing.yml`, `versioning.yml`.
 
 | Template | Does | Inputs |
 | --- | --- | --- |
-| `linting-common.yml` | Commit messages, workflows (actionlint), Markdown, spelling, secrets. Pull requests only. | none |
+| `linting-common.yml` | Workflows (actionlint), Markdown, spelling, secrets. Pull requests only. Commit messages are left to each repo's commit-msg hook, since a pushed message can't be fixed. | none |
 | `linting-ansible.yml` | ansible-lint, installing collections from `requirements.yml` if there is one | `working-directory` |
-| `testing-ansible-molecule.yml` | Turns the runner's swap off, as on the nodes, then `molecule test` | `working-directory`, `runs-on` (ARM by default) |
+| `testing-ansible-molecule.yml` | Turns the runner's swap off, as on the nodes, then `molecule test` | `working-directory`, `runs-on` (ARM by default), `scenario` (`default` by default) |
 | `changes-ansible-role.yml` | Reports (output `role`) whether a pull request touched Ansible's standard role folders, `molecule/`, the requirements files, `.ansible-lint` or the workflows. Not a stage: a role's stage files run their Ansible jobs only when it's `'true'`. | none |
 | `linting-helm.yml` | `helm lint --strict`, then `helm template` checked by kubeconform (`-strict`) against the cluster's Kubernetes version, custom resources against `datreeio/CRDs-catalog`. Once per `ci/*-values.yaml`, or once with the defaults if there are none. | `working-directory`, `kubernetes-version` |
+| `linting-helm-images.yml` | Trivy scans every image the chart renders, once per `ci/*-values.yaml` or once with the defaults, failing only on CRITICAL vulnerabilities that have a fix. | `working-directory` |
 | `testing-helm-unittest.yml` | helm-unittest, from the chart's `tests/*_test.yaml` | `working-directory` |
 | `testing-helm-kind.yml` | Applies the chart's setup kustomization (CRDs, Secrets) into the namespace `ct` of a kind cluster on ARM, then `ct install` there, once per `ci/*-values.yaml`. | `working-directory`, `setup-path` (`ci/kind` in the chart by default) |
 | `changes-helm-chart.yml` | Reports (output `chart`) whether a pull request touched anything but Markdown, `LICENSE` and the repo's own tooling. Not a stage: a chart's stage files run their Helm jobs only when it's `'true'`. | none |
-| `versioning-common.yml` | commit-and-tag-version, then pushes the release commit and tag and creates the GitHub release. Pushes to `main` only. | secret `release-deploy-key`; output `version`, the tag released or empty |
+| `linting-terraform.yml` | `terraform fmt` and `validate`, initialised without a backend, then Trivy's misconfiguration checks, failing on HIGH and CRITICAL. | `working-directory` |
+| `testing-terraform.yml` | `terraform test`, from the module's `*.tftest.hcl`, initialised without a backend. | `working-directory` |
+| `linting-yaml.yml` | yamllint `--strict`, skipping whatever the repo's `.yamllint` ignores, installed from `requirements-yaml.txt`. | `working-directory` |
+| `linting-domains.yml` | Fails on any tracked line holding one of the given domains, dotted or dashed, reporting file and line only. | secret `domains`, separated by spaces |
+| `changes-homelab-category.yml` | Reports which chart folders (`charts`), Terraform folders (`terraform`) and Molecule scenarios (`scenarios`) a pull request touched, as JSON lists, and whether it touched `ansible/` (`ansible`). A workflow change counts as touching everything. Not a stage: a category repo's stage files run a matrix over each list. | none |
+| `versioning-common.yml` | commit-and-tag-version, then pushes the release commit and tag and creates the GitHub release, when commits of a release type or breaking changes have landed. Pushes to `main` only. | `release-types` (`feat\|fix` by default); secret `release-deploy-key`; output `version`, the tag released or empty |
 | `versioning-helm.yml` | Packages the released chart, attaches it to the GitHub release, and merges it into the Helm repository's `index.yaml` on the repo's GitHub Pages. Call it after `versioning-common.yml`, only when that released. | `version`, `working-directory` |
 
 The tools come from each repo's own `package.json` and `requirements-*.txt`, the same versions its local hooks use; the Helm tools are pinned in the templates.

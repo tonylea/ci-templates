@@ -6,6 +6,14 @@
 .ansible/
 
 #######################
+# Terraform           #
+#######################
+
+.terraform/
+*.tfstate
+*.tfstate.*
+
+#######################
 # Python              #
 #######################
 
@@ -53,7 +61,8 @@ node_modules/
 __MACOSX/
 .AppleDouble
 .LSOverride
-Icon[]
+Icon[
+]
 
 # Thumbnails
 ._*

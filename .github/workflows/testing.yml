@@ -19,9 +19,14 @@ jobs:
     with:
       working-directory: tests/helm-chart
 
+  terraform:
+    uses: ./.github/workflows/testing-terraform.yml
+    with:
+      working-directory: tests/terraform-module
+
   # The required check. Skipped jobs pass; failed or cancelled ones don't.
   testing:
-    needs: [ansible-molecule, helm-unittest, helm-kind]
+    needs: [ansible-molecule, helm-unittest, helm-kind, terraform]
     if: always()
     runs-on: ubuntu-24.04
     steps:
