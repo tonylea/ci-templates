@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.4.1](https://github.com/tonylea/ci-templates/compare/v1.4.0...v1.4.1) (2026-12-09)
+
+### Bug Fixes
+
+* check a wrapper chart's own templates without testing the chart it wraps ([672f338](https://github.com/tonylea/ci-templates/commit/672f338e538e164d3e6ff86ad9d7ee40080d7c68))
+* check Terraform on 1.11.3, the version Semaphore runs ([39b05ea](https://github.com/tonylea/ci-templates/commit/39b05eae0069972ddd36ddde4049430fc4eac808))
+
 ## [1.4.0](https://github.com/tonylea/ci-templates/compare/v1.3.4...v1.4.0) (2026-12-08)
 
 ### Features
