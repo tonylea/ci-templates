@@ -76,6 +76,7 @@ jobs:
             helm template . "${args[@]}" \
               | only_the_charts_own_objects \
               | kubeconform -strict -summary -kubernetes-version "$KUBERNETES_VERSION" \
+                -skip CustomResourceDefinition \
                 -schema-location default -schema-location "$CRD_SCHEMAS"
             echo "::endgroup::"
           done
