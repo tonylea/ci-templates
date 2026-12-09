@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.0.0](https://github.com/tonylea/ci-templates/compare/v1.5.0...v2.0.0) (2026-12-09)
+
+### ⚠ BREAKING CHANGES
+
+* callers must use changes-homelab.yml in place of
+  changes-homelab-category.yml.
+
+### Features
+
+* rename changes-homelab-category to changes-homelab ([35e309b](https://github.com/tonylea/ci-templates/commit/35e309b7fe573822190c05fcc0a3bd0f4e3d3024))
+
+### Bug Fixes
+
+* report ansible as touched only where an ansible folder exists ([e3cf829](https://github.com/tonylea/ci-templates/commit/e3cf829e1abdf1af3fec07339b849c962ba1ef2b))
+
 ## [1.5.0](https://github.com/tonylea/ci-templates/compare/v1.4.1...v1.5.0) (2026-12-09)
 
 ### Features
