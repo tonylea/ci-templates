@@ -1,6 +1,6 @@
 name: Linting (Helm)
 
-# helm lint, then every rendered object checked against the cluster's Kubernetes API by kubeconform.
+# helm lint, then every object the chart's own templates render checked against the cluster's Kubernetes API by kubeconform.
 # Runs once per ci/*-values.yaml, the files chart-testing installs with, or once with the chart's defaults if there are none.
 on:
   workflow_call:
@@ -41,6 +41,17 @@ jobs:
           echo "9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883  $RUNNER_TEMP/kubeconform.tar.gz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/kubeconform.tar.gz" -C "$RUNNER_TEMP/bin" kubeconform
 
+      - name: Wrapped charts
+        run: |
+          helm dependency list . 2>/dev/null \
+            | awk 'NR > 1 && $3 ~ /^https?:\/\// { print $3 }' \
+            | sort -u \
+            | nl -w1 -s' ' \
+            | while read -r number repository; do
+                helm repo add "wrapped-$number" "$repository"
+              done
+          helm dependency build .
+
       # Custom resources are checked against datreeio/CRDs-catalog, pinned to a commit.
       - name: Lint and validate
         env:
@@ -48,6 +59,13 @@ jobs:
           CRD_SCHEMAS: https://raw.githubusercontent.com/datreeio/CRDs-catalog/89c736bdde38b5fecd0f8436ec5f3aa3679a3b86/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json
         run: |
           shopt -s nullglob
+          only_the_charts_own_objects() {
+            awk '
+              /^---/ { if (own) printf "%s", doc; doc = $0 "\n"; own = 0; next }
+              { doc = doc $0 "\n"; if ($0 ~ /^# Source: [^\/]+\/templates\//) own = 1 }
+              END { if (own) printf "%s", doc }
+            '
+          }
           values_files=(ci/*-values.yaml)
           [ ${#values_files[@]} -gt 0 ] || values_files=("")
           for values in "${values_files[@]}"; do
@@ -56,6 +74,7 @@ jobs:
             echo "::group::${values:-Default values}"
             helm lint --strict . "${args[@]}"
             helm template . "${args[@]}" \
+              | only_the_charts_own_objects \
               | kubeconform -strict -summary -kubernetes-version "$KUBERNETES_VERSION" \
                 -schema-location default -schema-location "$CRD_SCHEMAS"
             echo "::endgroup::"

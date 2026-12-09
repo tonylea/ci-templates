@@ -26,8 +26,8 @@ jobs:
       - name: Terraform
         run: |
           mkdir -p "$RUNNER_TEMP/bin"
-          curl -sSfL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.17.1/terraform_1.17.1_linux_amd64.zip
-          echo "4638628058e71a55212b1c563712eac03b902128f40740f3dc8174df12135061  $RUNNER_TEMP/terraform.zip" | sha256sum --check --strict
+          curl -sSfL -o "$RUNNER_TEMP/terraform.zip" https://releases.hashicorp.com/terraform/1.11.3/terraform_1.11.3_linux_amd64.zip
+          echo "377c8c18e2beab24f721994859236e98383350bf767921436511370d1f7c472b  $RUNNER_TEMP/terraform.zip" | sha256sum --check --strict
           unzip -q "$RUNNER_TEMP/terraform.zip" terraform -d "$RUNNER_TEMP/bin"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
