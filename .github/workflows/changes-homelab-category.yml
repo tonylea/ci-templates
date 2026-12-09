@@ -4,6 +4,11 @@ name: Changes (homelab category)
 # so each is linted and tested on its own. A change to the workflows counts as touching everything.
 on:
   workflow_call:
+    inputs:
+      chart-folders:
+        description: Glob of the folders that hold charts, such as helm/*/* for helm/<category>/<chart>.
+        type: string
+        default: helm/*
     outputs:
       charts:
         description: JSON list of the chart folders touched, such as ["helm/app"].
@@ -39,6 +44,7 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
+          CHART_FOLDERS: ${{ inputs.chart-folders }}
         run: |
           shopt -s nullglob
           changed=$(git diff --name-only "$BASE...$HEAD")
@@ -48,18 +54,18 @@ jobs:
           [ -n "$(matching '^\.github/workflows/')" ] && workflows_changed=true
 
           touched_folders() {
-            for folder in "$1"/*/; do
+            while read -r folder; do
               folder=${folder%/}
               if [ "$workflows_changed" = true ] || [ -n "$(matching "^$folder/")" ]; then
                 echo "$folder"
               fi
-            done
+            done < <(compgen -G "$1/")
           }
 
           as_json() { jq -R . | jq -sc 'map(select(. != ""))'; }
 
-          echo "charts=$(touched_folders helm | as_json)" >> "$GITHUB_OUTPUT"
-          echo "terraform=$(touched_folders terraform | as_json)" >> "$GITHUB_OUTPUT"
+          echo "charts=$(touched_folders "$CHART_FOLDERS" | as_json)" >> "$GITHUB_OUTPUT"
+          echo "terraform=$(touched_folders "terraform/*" | as_json)" >> "$GITHUB_OUTPUT"
 
           ansible_changed=$(matching '^ansible/')
           shared_ansible_changed=false
