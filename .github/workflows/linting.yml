@@ -38,12 +38,12 @@ jobs:
     secrets:
       domains: ${{ format('{0}.{1}', 'example', 'invalid') }}
 
-  homelab-category-changes:
-    uses: ./.github/workflows/changes-homelab-category.yml
+  homelab-changes:
+    uses: ./.github/workflows/changes-homelab.yml
 
   # The required check. Skipped jobs pass; failed or cancelled ones don't.
   linting:
-    needs: [common, ansible, helm, helm-images, terraform, yaml, domains, homelab-category-changes]
+    needs: [common, ansible, helm, helm-images, terraform, yaml, domains, homelab-changes]
     if: always()
     runs-on: ubuntu-24.04
     steps:
