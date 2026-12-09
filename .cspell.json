@@ -12,6 +12,7 @@
     "package-lock.json"
   ],
   "words": [
+    "compgen",
     "coreos",
     "CRDs",
     "datreeio",
