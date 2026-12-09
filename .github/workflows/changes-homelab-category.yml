@@ -17,7 +17,7 @@ on:
         description: JSON list of the Terraform folders touched, such as ["terraform/unifi"].
         value: ${{ jobs.detect.outputs.terraform }}
       ansible:
-        description: "'true' when anything under ansible/ was touched."
+        description: "'true' when ansible/ exists and anything under it was touched."
         value: ${{ jobs.detect.outputs.ansible }}
       scenarios:
         description: JSON list of the Molecule scenarios touched, one per playbook, such as ["shares"].
@@ -73,8 +73,12 @@ jobs:
             shared_ansible_changed=true
           fi
 
+          ansible_folder_exists=false
+          [ -d ansible ] && ansible_folder_exists=true
+
           ansible=false
-          if [ "$workflows_changed" = true ] || [ -n "$ansible_changed" ]; then
+          if [ "$ansible_folder_exists" = true ] \
+            && { [ "$workflows_changed" = true ] || [ -n "$ansible_changed" ]; }; then
             ansible=true
           fi
           echo "ansible=$ansible" >> "$GITHUB_OUTPUT"
