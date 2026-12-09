@@ -1,12 +1,12 @@
-name: Changes (homelab category)
+name: Changes (homelab)
 
-# Tells a category repo's stage files which charts, Terraform folders and playbooks a pull request touched,
+# Tells a homelab repo's stage files which charts, Terraform folders and playbooks a pull request touched,
 # so each is linted and tested on its own. A change to the workflows counts as touching everything.
 on:
   workflow_call:
     inputs:
       chart-folders:
-        description: Glob of the folders that hold charts, such as helm/*/* for helm/<category>/<chart>.
+        description: Glob of the folders that hold charts in a homelab repo, such as helm/*/* for helm/<category>/<chart>.
         type: string
         default: helm/*
     outputs:
