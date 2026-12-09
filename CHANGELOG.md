@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.5.0](https://github.com/tonylea/ci-templates/compare/v1.4.1...v1.5.0) (2026-12-09)
+
+### Features
+
+* fail the leak check on any private IPv4 address ([bc8d2ac](https://github.com/tonylea/ci-templates/commit/bc8d2ac7433c9858d9390ab543c90ce40e26a094))
+* let a category-style repo name where its charts sit ([bebe260](https://github.com/tonylea/ci-templates/commit/bebe260717354aa80e8434f571b870f7bc6d6b9e))
+
 ## [1.4.1](https://github.com/tonylea/ci-templates/compare/v1.4.0...v1.4.1) (2026-12-09)
 
 ### Bug Fixes
