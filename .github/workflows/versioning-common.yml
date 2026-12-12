@@ -1,6 +1,5 @@
 name: Versioning (common)
 
-# Releases when commits of a release type, or breaking changes, have landed since the last tag.
 # The caller must grant contents: write and call it on pushes to main only.
 on:
   workflow_call:
@@ -45,10 +44,19 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          if ! git describe --tags --abbrev=0 >/dev/null 2>&1; then
-            npx commit-and-tag-version --first-release
-          elif git log "$(git describe --tags --abbrev=0)..HEAD" --format="%s%n%b" | grep -qE "^(${RELEASE_TYPES})(\(.+\))?!?:|BREAKING CHANGE"; then
-            npx commit-and-tag-version
+          last_tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -n "$last_tag" ]; then
+            commit_range="$last_tag..HEAD"
+            release_flags=()
+          else
+            commit_range="HEAD"
+            release_flags=(--first-release)
+          fi
+          release_due() {
+            git log "$commit_range" --format="%s%n%b" | grep -qE "^(${RELEASE_TYPES})(\(.+\))?!?:|BREAKING CHANGE"
+          }
+          if release_due; then
+            npx commit-and-tag-version "${release_flags[@]}"
           else
             echo "Nothing to release."
             exit 0
