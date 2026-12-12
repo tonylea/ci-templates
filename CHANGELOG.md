@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.1.0](https://github.com/tonylea/ci-templates/compare/v2.0.1...v2.1.0) (2026-12-12)
+
+### Features
+
+* **versioning-common:** add release-as and fail unless run on main ([08cc2de](https://github.com/tonylea/ci-templates/commit/08cc2de01f8ec3294f0707c74419da4d5634de7e))
+
+### Bug Fixes
+
+* **versioning-common:** release a repo with no tags only when its history holds a release commit ([fd45d53](https://github.com/tonylea/ci-templates/commit/fd45d53d33ed758d7b809b28c25a4cf4b2b9866e))
+
 ## [2.0.1](https://github.com/tonylea/ci-templates/compare/v2.0.0...v2.0.1) (2026-12-09)
 
 ### Bug Fixes
