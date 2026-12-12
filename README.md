@@ -11,7 +11,7 @@ Every repo runs the same three stages, linting, testing and versioning, built fr
 - **A gate job** ends each pull request stage file and is named after the stage.
   It is the required check, so the checks on `main` stay `linting` and `testing` whatever stacks a repo holds.
   Skipped jobs pass the gate; failed or cancelled ones don't.
-- **Versioning** runs on pushes to `main` only.
+- **Versioning** runs on `main` only, on pushes and on a manual run.
   It checks nothing on a pull request, so it isn't a required check and needs no gate.
 
 ## Naming
@@ -43,7 +43,7 @@ Stage files have no stack: `linting.yml`, `testing.yml`, `versioning.yml`.
 | `linting-yaml.yml` | yamllint `--strict`, skipping whatever the repo's `.yamllint` ignores, installed from `requirements-yaml.txt`. | `working-directory` |
 | `linting-domains.yml` | Fails on any tracked line holding one of the given domains, dotted or dashed, or a private IPv4 address (the RFC 1918 ranges) alone, in CIDR notation or in a range, reporting file and line only. Test values should use 192.0.2.0/24 and a `.invalid` domain. | secret `domains`, separated by spaces |
 | `changes-homelab.yml` | For the homelab repos (the category repos and homelab-platform), reports which chart folders (`charts`), Terraform folders (`terraform`) and Molecule scenarios (`scenarios`) a pull request touched, as JSON lists, and whether it touched `ansible/` (`ansible`, which is only ever true when `ansible/` exists). A workflow change counts as touching everything. Not a stage: a homelab repo's stage files run a matrix over each list. | `chart-folders`, the glob of chart folders (`helm/*` by default; `helm/*/*` for `helm/<category>/<chart>`) |
-| `versioning-common.yml` | commit-and-tag-version, then pushes the release commit and tag and creates the GitHub release, when commits of a release type or breaking changes have landed since the last tag, or, in a repo with no tags, anywhere in its history. Pushes to `main` only. | `release-types` (`feat\|fix` by default); secret `release-deploy-key`; output `version`, the tag released or empty |
+| `versioning-common.yml` | commit-and-tag-version, then pushes the release commit and tag and creates the GitHub release, when commits of a release type or breaking changes have landed since the last tag, or, in a repo with no tags, anywhere in its history. Fails on any ref but `main`. | `release-types` (`feat\|fix` by default); `release-as`, an exact `MAJOR.MINOR.PATCH` to release whatever the commit types (empty by default); secret `release-deploy-key`; output `version`, the tag released or empty |
 | `versioning-helm.yml` | Packages the released chart, attaches it to the GitHub release, and merges it into the Helm repository's `index.yaml` on the repo's GitHub Pages. Call it after `versioning-common.yml`, only when that released. | `version`, `working-directory` |
 
 The tools come from each repo's own `package.json` and `requirements-*.txt`, the same versions its local hooks use; the Helm tools are pinned in the templates.
@@ -82,7 +82,7 @@ jobs:
         run: exit 1
 ```
 
-`versioning.yml` runs on pushes to `main` only and grants what the template needs:
+`versioning.yml` runs on pushes to `main`, and on a manual run to release an exact version through `release-as`. It grants what the template needs:
 
 ```yaml
 # .github/workflows/versioning.yml
@@ -91,12 +91,19 @@ name: Versioning
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      release-as:
+        description: An exact version to release, such as 1.0.0. Empty releases by the commit types.
+        default: ""
 
 jobs:
   common:
     uses: tonylea/ci-templates/.github/workflows/versioning-common.yml@v1.3.0
     permissions:
       contents: write
+    with:
+      release-as: ${{ inputs.release-as }}
     secrets:
       release-deploy-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 ```
