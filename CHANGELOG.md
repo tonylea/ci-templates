@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.2.0](https://github.com/tonylea/ci-templates/compare/v2.1.0...v2.2.0) (2026-12-30)
+
+### Features
+
+* **changes-homelab:** treat terraform/ as one folder where it holds the root module ([44b36d4](https://github.com/tonylea/ci-templates/commit/44b36d4de2c392091bfac7c425eab9a501b19680))
+
 ## [2.1.0](https://github.com/tonylea/ci-templates/compare/v2.0.1...v2.1.0) (2026-12-12)
 
 ### Features
