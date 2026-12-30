@@ -14,7 +14,7 @@ on:
         description: JSON list of the chart folders touched, such as ["helm/app"].
         value: ${{ jobs.detect.outputs.charts }}
       terraform:
-        description: JSON list of the Terraform folders touched, such as ["terraform/unifi"].
+        description: JSON list of the Terraform folders touched, such as ["terraform/unifi"], or ["terraform"] where terraform/ is itself the root module.
         value: ${{ jobs.detect.outputs.terraform }}
       ansible:
         description: "'true' when ansible/ exists and anything under it was touched."
@@ -65,7 +65,10 @@ jobs:
           as_json() { jq -R . | jq -sc 'map(select(. != ""))'; }
 
           echo "charts=$(touched_folders "$CHART_FOLDERS" | as_json)" >> "$GITHUB_OUTPUT"
-          echo "terraform=$(touched_folders "terraform/*" | as_json)" >> "$GITHUB_OUTPUT"
+
+          terraform_folders="terraform/*"
+          compgen -G "terraform/*.tf" >/dev/null && terraform_folders="terraform"
+          echo "terraform=$(touched_folders "$terraform_folders" | as_json)" >> "$GITHUB_OUTPUT"
 
           ansible_changed=$(matching '^ansible/')
           shared_ansible_changed=false
